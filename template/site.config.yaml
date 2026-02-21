@@ -1,0 +1,35 @@
+# Configuração específica deste site
+# Criado automaticamente pelo script create-site.py
+
+site:
+  name: "{{SITE_NAME}}"
+  subdomain: "{{SUBDOMAIN}}"
+  domain: "{{DOMAIN}}"
+  description: "{{SITE_DESCRIPTION}}"
+  type: "{{SITE_TYPE}}"
+  status: "desenvolvimento"
+  created_at: "{{CREATED_AT}}"
+
+seo:
+  title: "{{SEO_TITLE}}"
+  description: "{{SEO_DESCRIPTION}}"
+  keywords:
+    - "excelverton"
+    - "{{KEYWORD_1}}"
+    - "{{KEYWORD_2}}"
+
+features:
+  oauth_google: true
+  email_verification: true
+  mercadopago: true
+  mercadopago_subscriptions: false
+  ai_chat: true
+  scraping: false
+  admin_panel: false
+
+database:
+  schema: "{{DB_SCHEMA}}"
+  
+analytics:
+  ga_measurement_id: "{{GA_ID}}"
+  search_console_verification: "{{SC_VERIFICATION}}"

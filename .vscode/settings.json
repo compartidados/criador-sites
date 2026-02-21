@@ -1,0 +1,101 @@
+{
+    // ============================================================
+    // VS Code Settings - Excelverton Site Creator
+    // ============================================================
+    // Estas configurações forçam padrões de desenvolvimento
+    // em qualquer máquina que abra este workspace.
+    // ============================================================
+
+    // ── Editor Padrões ─────────────────────────────────────
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "editor.codeActionsOnSave": {
+        "source.fixAll.eslint": "explicit",
+        "source.organizeImports": "explicit"
+    },
+    "editor.bracketPairColorization.enabled": true,
+    "editor.guides.bracketPairs": "active",
+    "editor.wordWrap": "on",
+
+    // ── Files ──────────────────────────────────────────────
+    "files.encoding": "utf8",
+    "files.eol": "\n",
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+    "files.exclude": {
+        "**/.next": true,
+        "**/node_modules": true,
+        "**/__pycache__": true,
+        "**/.pytest_cache": true,
+        "**/dist": true
+    },
+
+    // ── TypeScript & JavaScript ────────────────────────────
+    "typescript.preferences.importModuleSpecifier": "non-relative",
+    "typescript.suggest.autoImports": true,
+    "typescript.updateImportsOnFileMove.enabled": "always",
+    "javascript.updateImportsOnFileMove.enabled": "always",
+
+    // ── Python ─────────────────────────────────────────────
+    "python.testing.pytestEnabled": true,
+    "python.testing.pytestArgs": ["tests/"],
+    "python.analysis.typeCheckingMode": "basic",
+    "[python]": {
+        "editor.defaultFormatter": "ms-python.black-formatter",
+        "editor.tabSize": 4
+    },
+
+    // ── Tailwind CSS ───────────────────────────────────────
+    "tailwindCSS.includeLanguages": {
+        "typescript": "javascript",
+        "typescriptreact": "javascript"
+    },
+    "tailwindCSS.experimental.classRegex": [
+        ["className\\s*=\\s*['\"]([^'\"]*)['\"]", "([\\w-/:]+)"]
+    ],
+
+    // ── ESLint ─────────────────────────────────────────────
+    "eslint.workingDirectories": [
+        { "pattern": "sites/*" },
+        { "pattern": "template" }
+    ],
+
+    // ── Git ────────────────────────────────────────────────
+    "git.autofetch": true,
+    "git.confirmSync": false,
+    "git.enableSmartCommit": true,
+
+    // ── Terminal ───────────────────────────────────────────
+    "terminal.integrated.defaultProfile.windows": "PowerShell",
+
+    // ── Search ─────────────────────────────────────────────
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/.next": true,
+        "**/dist": true,
+        "**/__pycache__": true,
+        "**/out": true
+    },
+
+    // ── GitHub Copilot ─────────────────────────────────────
+    // Forçar Claude Opus 4.6 como modelo padrão
+    "github.copilot.chat.models": ["claude-sonnet-4"],
+    "chat.agent.preferredLanguageModel": "claude-opus-4.6",
+
+    // Instruções customizadas para o Copilot neste workspace
+    "github.copilot.chat.codeGeneration.instructions": [
+        {
+            "file": ".copilot-instructions.md"
+        }
+    ],
+
+    // ── Recomendações de extensões ─────────────────────────
+    // (veja extensions.json para lista completa)
+
+    // ── Emmet ─────────────────────────────────────────────
+    "emmet.includeLanguages": {
+        "typescriptreact": "html"
+    }
+}

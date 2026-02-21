@@ -1,0 +1,119 @@
+{
+    // ============================================================
+    // Tasks - Excelverton Site Creator
+    // ============================================================
+    // Atalhos rápidos para operações comuns do projeto.
+    // ============================================================
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "🆕 Criar Novo Site",
+            "type": "shell",
+            "command": "python scripts/create-site.py --name ${input:siteName} --subdomain ${input:siteSubdomain} --type ${input:siteType}",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "✅ Validar Estrutura do Site",
+            "type": "shell",
+            "command": "python scripts/validate-site.py --site ${input:siteDir}",
+            "group": "test",
+            "presentation": {
+                "reveal": "always"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "🧪 Rodar Testes Unitários",
+            "type": "shell",
+            "command": "python -m pytest tests/ -v --tb=short",
+            "options": {
+                "cwd": "${workspaceFolder}/sites/${input:siteDir}"
+            },
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
+            "label": "🧪 Rodar Testes E2E",
+            "type": "shell",
+            "command": "python -m pytest tests/e2e/ -v --tb=short",
+            "options": {
+                "cwd": "${workspaceFolder}/sites/${input:siteDir}"
+            },
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
+            "label": "🚀 Deploy Site via FTP",
+            "type": "shell",
+            "command": "python scripts/deploy-ftp.py --site ${input:siteDir}",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "🔍 Validar SEO",
+            "type": "shell",
+            "command": "python scripts/validate-seo.py --site ${input:siteDir}",
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
+            "label": "☁️ Deploy Azure Functions",
+            "type": "shell",
+            "command": "cd azure/functions && func azure functionapp publish excelverton-functions --python",
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "🏗️ Deploy Infraestrutura Azure (Bicep)",
+            "type": "shell",
+            "command": "az deployment group create -g excelverton-rg -f azure/infra/main.bicep --parameters postgresAdminPassword=${input:dbPassword}",
+            "group": "build",
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "siteName",
+            "description": "Nome do site (kebab-case, ex: curso-python)",
+            "type": "promptString"
+        },
+        {
+            "id": "siteSubdomain",
+            "description": "Subdomínio (ex: curso-python → curso-python.excelverton.com.br)",
+            "type": "promptString"
+        },
+        {
+            "id": "siteType",
+            "description": "Tipo do site",
+            "type": "pickString",
+            "options": [
+                "consultoria",
+                "curso",
+                "loja",
+                "portfolio",
+                "scraper",
+                "custom"
+            ]
+        },
+        {
+            "id": "siteDir",
+            "description": "Diretório do site (nome da pasta em sites/)",
+            "type": "promptString"
+        },
+        {
+            "id": "dbPassword",
+            "description": "Senha do admin PostgreSQL",
+            "type": "promptString",
+            "password": true
+        }
+    ]
+}

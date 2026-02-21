@@ -1,0 +1,58 @@
+{
+    // ============================================================
+    // Extensões recomendadas para o workspace Excelverton
+    // ============================================================
+    // Ao abrir este workspace, o VS Code sugere instalar todas.
+    // ============================================================
+    "recommendations": [
+        // ── Essenciais ──────────────────────────────────────
+        "github.copilot",
+        "github.copilot-chat",
+
+        // ── Frontend ────────────────────────────────────────
+        "bradlc.vscode-tailwindcss",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "dsznajder.es7-react-js-snippets",
+        "formulahendry.auto-rename-tag",
+
+        // ── TypeScript/Next.js ──────────────────────────────
+        "ms-vscode.vscode-typescript-next",
+        "prisma.prisma",
+
+        // ── Python ──────────────────────────────────────────
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.black-formatter",
+        "ms-python.debugpy",
+
+        // ── Azure ───────────────────────────────────────────
+        "ms-azuretools.vscode-azurefunctions",
+        "ms-azuretools.vscode-azureresourcegroups",
+        "ms-vscode.azure-account",
+
+        // ── Database ────────────────────────────────────────
+        "ckolkman.vscode-postgres",
+
+        // ── Git ─────────────────────────────────────────────
+        "eamodio.gitlens",
+        "mhutchie.git-graph",
+
+        // ── SEO & HTML ──────────────────────────────────────
+        "sidthesloth.html5-boilerplate",
+        "zignd.html-css-class-completion",
+
+        // ── YAML ────────────────────────────────────────────
+        "redhat.vscode-yaml",
+
+        // ── Utilities ───────────────────────────────────────
+        "christian-kohler.path-intellisense",
+        "streetsidesoftware.code-spell-checker",
+        "streetsidesoftware.code-spell-checker-portuguese-brazilian",
+        "dotenv.dotenv-vscode",
+        "humao.rest-client",
+
+        // ── Testing ─────────────────────────────────────────
+        "ms-python.pytest"
+    ]
+}

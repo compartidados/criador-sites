@@ -1,0 +1,78 @@
+name: Validar Pull Request
+
+on:
+  pull_request:
+    branches:
+      - main
+      - 'site/**'
+
+jobs:
+  validate:
+    name: Validação Completa
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Instalar dependências Python
+        run: pip install pyyaml pytest requests
+
+      - name: Detectar sites alterados
+        id: detect
+        run: |
+          CHANGED=$(git diff --name-only ${{ github.event.pull_request.base.sha }} ${{ github.sha }} | grep "^sites/" | cut -d'/' -f2 | sort -u | head -1)
+          if [ -z "$CHANGED" ]; then
+            echo "SITE_NAME=template" >> $GITHUB_OUTPUT
+          else
+            echo "SITE_NAME=$CHANGED" >> $GITHUB_OUTPUT
+          fi
+          echo "Detected site: $CHANGED"
+
+      - name: Validar estrutura
+        run: python scripts/validate-site.py --site ${{ steps.detect.outputs.SITE_NAME }}
+
+      - name: Validar SEO
+        run: python scripts/validate-seo.py --site ${{ steps.detect.outputs.SITE_NAME }}
+
+      - name: Testes unitários
+        if: steps.detect.outputs.SITE_NAME != 'template'
+        run: |
+          cd sites/${{ steps.detect.outputs.SITE_NAME }}
+          python -m pytest tests/unit/ -v --tb=short
+
+      - name: Lint check
+        if: steps.detect.outputs.SITE_NAME != 'template'
+        working-directory: sites/${{ steps.detect.outputs.SITE_NAME }}
+        run: |
+          npm ci
+          npx next lint
+
+      - name: Build check
+        if: steps.detect.outputs.SITE_NAME != 'template'
+        working-directory: sites/${{ steps.detect.outputs.SITE_NAME }}
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://test.excelverton.com.br
+          NEXT_PUBLIC_SITE_NAME: Test
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: G-TEST123
+          NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY: TEST-key
+
+      - name: Resumo da validação
+        if: always()
+        run: |
+          echo "## Resultado da Validação" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- Site: **${{ steps.detect.outputs.SITE_NAME }}**" >> $GITHUB_STEP_SUMMARY
+          echo "- PR: **#${{ github.event.pull_request.number }}**" >> $GITHUB_STEP_SUMMARY
+          echo "- Branch: **${{ github.head_ref }}**" >> $GITHUB_STEP_SUMMARY

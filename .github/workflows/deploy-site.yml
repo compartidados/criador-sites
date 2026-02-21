@@ -1,0 +1,146 @@
+name: Deploy Site
+
+on:
+  push:
+    branches:
+      - 'site/**'
+
+env:
+  NODE_VERSION: '18'
+  PYTHON_VERSION: '3.11'
+
+jobs:
+  validate:
+    name: Validar Estrutura
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Instalar dependências Python
+        run: pip install pyyaml pytest
+
+      - name: Extrair nome do site
+        id: site-info
+        run: |
+          BRANCH=${GITHUB_REF#refs/heads/site/}
+          echo "SITE_NAME=$BRANCH" >> $GITHUB_OUTPUT
+          echo "Site: $BRANCH"
+
+      - name: Validar estrutura do site
+        run: python scripts/validate-site.py --site ${{ steps.site-info.outputs.SITE_NAME }}
+
+      - name: Validar SEO
+        run: python scripts/validate-seo.py --site ${{ steps.site-info.outputs.SITE_NAME }}
+
+  test:
+    name: Executar Testes
+    runs-on: ubuntu-latest
+    needs: validate
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Instalar dependências de teste
+        run: pip install pyyaml pytest playwright requests
+
+      - name: Extrair nome do site
+        id: site-info
+        run: |
+          BRANCH=${GITHUB_REF#refs/heads/site/}
+          echo "SITE_NAME=$BRANCH" >> $GITHUB_OUTPUT
+
+      - name: Testes unitários
+        run: |
+          cd sites/${{ steps.site-info.outputs.SITE_NAME }}
+          python -m pytest tests/unit/ -v --tb=short
+        continue-on-error: false
+
+  build:
+    name: Build do Site
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: sites/${{ needs.extract.outputs.site_name }}/package-lock.json
+
+      - name: Extrair nome do site
+        id: site-info
+        run: |
+          BRANCH=${GITHUB_REF#refs/heads/site/}
+          echo "SITE_NAME=$BRANCH" >> $GITHUB_OUTPUT
+
+      - name: Instalar dependências
+        working-directory: sites/${{ steps.site-info.outputs.SITE_NAME }}
+        run: npm ci
+
+      - name: Build
+        working-directory: sites/${{ steps.site-info.outputs.SITE_NAME }}
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.SITE_URL }}
+          NEXT_PUBLIC_SITE_NAME: ${{ secrets.SITE_NAME }}
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
+          NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY: ${{ secrets.MERCADOPAGO_PUBLIC_KEY }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-build
+          path: sites/${{ steps.site-info.outputs.SITE_NAME }}/out/
+
+  deploy:
+    name: Deploy FTP (HostGator)
+    runs-on: ubuntu-latest
+    needs: build
+    environment: production
+
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: ./out
+
+      - name: Extrair nome do site
+        id: site-info
+        run: |
+          BRANCH=${GITHUB_REF#refs/heads/site/}
+          echo "SITE_NAME=$BRANCH" >> $GITHUB_OUTPUT
+
+      - name: Deploy via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASS }}
+          local-dir: ./out/
+          server-dir: ${{ secrets.FTP_REMOTE_DIR || format('/public_html/{0}/', steps.site-info.outputs.SITE_NAME) }}
+          dangerous-clean-slate: false
+
+      - name: Notificar sucesso
+        if: success()
+        run: |
+          echo "✅ Deploy concluído com sucesso!"
+          echo "Site: ${{ steps.site-info.outputs.SITE_NAME }}"
+          echo "Branch: ${{ github.ref }}"

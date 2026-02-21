@@ -1,0 +1,66 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Next.js: Debug Site",
+            "type": "node",
+            "request": "launch",
+            "runtimeExecutable": "npm",
+            "runtimeArgs": ["run", "dev"],
+            "cwd": "${workspaceFolder}/sites/${input:siteDir}",
+            "console": "integratedTerminal",
+            "serverReadyAction": {
+                "pattern": "started server on .+, url: (https?://\\S+)",
+                "uriFormat": "%s",
+                "action": "openExternally"
+            }
+        },
+        {
+            "name": "Python: Debug Tests",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests/", "-v", "--tb=short"],
+            "cwd": "${workspaceFolder}/sites/${input:siteDir}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Python: Debug Create Script",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/create-site.py",
+            "args": ["--name", "${input:siteName}", "--subdomain", "${input:siteSubdomain}"],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Azure Functions: Debug Local",
+            "type": "debugpy",
+            "request": "attach",
+            "host": "localhost",
+            "port": 9091,
+            "pathMappings": [
+                {
+                    "localRoot": "${workspaceFolder}/azure/functions",
+                    "remoteRoot": "/home/site/wwwroot"
+                }
+            ]
+        }
+    ],
+    "inputs": [
+        {
+            "id": "siteDir",
+            "description": "Diretório do site (pasta em sites/)",
+            "type": "promptString"
+        },
+        {
+            "id": "siteName",
+            "description": "Nome do site",
+            "type": "promptString"
+        },
+        {
+            "id": "siteSubdomain",
+            "description": "Subdomínio",
+            "type": "promptString"
+        }
+    ]
+}

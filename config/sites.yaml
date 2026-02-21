@@ -1,0 +1,42 @@
+# ============================================================
+# REGISTRO DE SITES - EXCELVERTON
+# ============================================================
+# Lista de todos os sites criados e gerenciados pelo sistema.
+# Cada site tem sua branch dedicada: site/<nome>
+# ============================================================
+
+sites: []
+
+# Exemplo de registro:
+# sites:
+#   - name: "excelverton-principal"
+#     subdomain: ""  # Site raiz
+#     domain: "excelverton.com.br"
+#     branch: "site/excelverton-principal"
+#     type: "consultoria"
+#     status: "ativo"
+#     created_at: "2026-02-21"
+#     description: "Site principal - portfólio e consultoria"
+#     features:
+#       - "oauth-google"
+#       - "mercadopago"
+#       - "ai-chat"
+#       - "email-verification"
+#     database_schema: "excelverton_principal"
+#     ga_property: "G-XXXXXXXXXX"
+#     
+#   - name: "curso-python"
+#     subdomain: "curso-python"
+#     domain: "curso-python.excelverton.com.br"
+#     branch: "site/curso-python"
+#     type: "curso"
+#     status: "desenvolvimento"
+#     created_at: "2026-02-21"
+#     description: "Plataforma de cursos de Python"
+#     features:
+#       - "oauth-google"
+#       - "mercadopago-assinatura"
+#       - "ai-tutor"
+#       - "email-verification"
+#     database_schema: "curso_python"
+#     ga_property: "G-YYYYYYYYYY"
